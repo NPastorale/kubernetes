@@ -149,7 +149,7 @@ spec:
               path: oidc
           existingSecret: authelia-secrets
     repoURL: ghcr.io/authelia/chartrepo
-    targetRevision: 0.11.22
+    targetRevision: 0.11.23
   syncPolicy:
     automated:
       enabled: true
