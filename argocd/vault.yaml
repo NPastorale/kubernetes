@@ -77,7 +77,7 @@ spec:
         ui:
           enabled: false
     repoURL: https://helm.releases.hashicorp.com
-    targetRevision: 0.34.1
+    targetRevision: 0.35.0
   syncPolicy:
     automated:
       enabled: true
