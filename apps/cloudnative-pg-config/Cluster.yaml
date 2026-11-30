@@ -16,7 +16,7 @@ metadata:
   namespace: gitlab
 spec:
   instances: 1
-  imageName: ghcr.io/cloudnative-pg/postgresql:18-minimal-trixie@sha256:c8caac9817d2b5e5e66297a3ccf86d9fcbd68f097aa6cc00161d83f9635e88cc
+  imageName: ghcr.io/cloudnative-pg/postgresql:18-minimal-trixie@sha256:84dec7a9ef8f378ce785742f66dd5659ebcae8674c062298e74d8d3672dfebab
   storage:
     size: 50Gi
     storageClass: truenas-nvmeof
