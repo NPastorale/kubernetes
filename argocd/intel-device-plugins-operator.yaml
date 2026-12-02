@@ -13,7 +13,7 @@ spec:
   source:
     chart: intel-device-plugins-operator
     repoURL: ghcr.io/intel/helm-charts
-    targetRevision: 0.37.2
+    targetRevision: 0.37.3
   syncPolicy:
     automated:
       enabled: true
