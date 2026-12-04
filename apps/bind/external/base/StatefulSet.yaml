@@ -29,7 +29,7 @@ spec:
             server: 10.10.20.10
       containers:
         - name: bind-external
-          image: ghcr.io/npastorale/bind:9.20.30-r0@sha256:578f408c9cfb6b59dfe8efe274a176450ba51c63faa94d11b388f9fa3a165913
+          image: ghcr.io/npastorale/bind:9.20.30-r1@sha256:5c0b6cb29e01a757bd6ec4503622ad18aad620347cf63eb9a40aa216ef6befef
           lifecycle:
             preStop:
               exec:
