@@ -25,7 +25,7 @@ spec:
           serviceAccountName: bind-kubectl
           containers:
             - name: bind-kubectl
-              image: ghcr.io/npastorale/kubectl:1.36.1-r2@sha256:c4b2d714db5e5b751b72554b087e227a78d930214e2715b93c7cc5a2a4292e6a
+              image: ghcr.io/npastorale/kubectl:1.37.3-r0@sha256:ecdcfc36925b7d94da0798ad32b9ea63e37c6e1a0ee481471d6b8cde198787f9
               command: ["/main.bash"]
               volumeMounts:
                 - name: data
