@@ -34,7 +34,7 @@ spec:
 apiVersion: externaldns.k8s.io/v1alpha1
 kind: DNSEndpoint
 metadata:
-  name: aikido-domain-verification
+  name: aikido-domain-verification-txt
 spec:
   endpoints:
     - dnsName: 4c1e6e29189762c22f55747884610419.nahue.ar
