@@ -1,0 +1,222 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kitchenowl-back
+  labels:
+    app: kitchenowl-back
+spec:
+  replicas: 1
+  revisionHistoryLimit: 0
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: kitchenowl-back
+  template:
+    metadata:
+      labels:
+        app: kitchenowl-back
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: back
+          image: tombursch/kitchenowl-backend:v0.9.1@sha256:229ff653a719a4d6f326f4df8f405f7d429b4714b62619ff4464a0e74c7f6b45
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "2Gi"
+              cpu: "2"
+          env:
+            - name: TZ
+              value: "Europe/Madrid"
+            # Avoid Python bytecode writes on the read-only root filesystem.
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+            - name: FRONT_URL
+              value: "https://kitchenowl.nahue.ar"
+            - name: OPEN_REGISTRATION
+              value: "false"
+            - name: JWT_SECRET_KEY_FILE
+              value: "/run/secrets/jwt/JWT_SECRET_KEY"
+            - name: DB_DRIVER
+              value: "postgresql"
+            - name: DB_HOST
+              value: "kitchenowl-rw.kitchenowl.svc.cluster.local"
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              value: "kitchenowl"
+            - name: DB_USER_FILE
+              value: "/run/secrets/db/username"
+            - name: DB_PASSWORD_FILE
+              value: "/run/secrets/db/password"
+          startupProbe:
+            tcpSocket:
+              port: 5000
+            failureThreshold: 60
+            periodSeconds: 5
+          # Port 5000 speaks the uWSGI protocol, not HTTP, so HTTP probes
+          # cannot be used; this mirrors the image's own HEALTHCHECK.
+          readinessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - uwsgi_curl localhost:5000 /api/health/8M4F88S8ooi4sMbLBfkkV7ctWwgibW6V
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            tcpSocket:
+              port: 5000
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          ports:
+            - containerPort: 5000
+              name: http
+              protocol: TCP
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+            - name: jwt-secret
+              mountPath: /run/secrets/jwt
+              readOnly: true
+            - name: db-credentials
+              mountPath: /run/secrets/db
+              readOnly: true
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: kitchenowl-data
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: jwt-secret
+          secret:
+            secretName: kitchenowl-secrets
+            defaultMode: 0440
+            items:
+              - key: JWT_SECRET_KEY
+                path: JWT_SECRET_KEY
+        - name: db-credentials
+          secret:
+            secretName: kitchenowl-app
+            defaultMode: 0440
+            items:
+              - key: username
+                path: username
+              - key: password
+                path: password
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kitchenowl-front
+  labels:
+    app: kitchenowl-front
+spec:
+  replicas: 1
+  revisionHistoryLimit: 0
+  selector:
+    matchLabels:
+      app: kitchenowl-front
+  template:
+    metadata:
+      labels:
+        app: kitchenowl-front
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: front
+          image: tombursch/kitchenowl-web:v0.9.1@sha256:0c81d8aae098deb3267b8af7d6b066ab1c22f47780755a2684cacb33925c314d
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 101
+            runAsGroup: 101
+          resources:
+            requests:
+              memory: "56Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "1"
+          env:
+            - name: BACK_URL
+              value: "kitchenowl-back:5000"
+          startupProbe:
+            httpGet:
+              path: /
+              port: 8080
+            failureThreshold: 30
+            periodSeconds: 2
+          readinessProbe:
+            httpGet:
+              path: /api/health/8M4F88S8ooi4sMbLBfkkV7ctWwgibW6V
+              port: 8080
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+          volumeMounts:
+            - name: nginx-conf
+              mountPath: /etc/nginx/conf.d
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: nginx-conf
+          emptyDir:
+            sizeLimit: 1Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi

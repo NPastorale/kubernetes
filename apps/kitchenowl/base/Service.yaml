@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: kitchenowl-back
+spec:
+  type: ClusterIP
+  selector:
+    app: kitchenowl-back
+  ports:
+    - name: http
+      protocol: TCP
+      port: 5000
+      targetPort: 5000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kitchenowl-front
+spec:
+  type: ClusterIP
+  selector:
+    app: kitchenowl-front
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 8080

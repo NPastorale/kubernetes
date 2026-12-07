@@ -1,0 +1,29 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: kitchenowl
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:18-minimal-trixie@sha256:84dec7a9ef8f378ce785742f66dd5659ebcae8674c062298e74d8d3672dfebab
+  enableSuperuserAccess: false
+  seccompProfile:
+    type: RuntimeDefault
+  storage:
+    size: 10Gi
+    storageClass: nfs-csi-persistent
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+  bootstrap:
+    initdb:
+      database: kitchenowl
+      owner: kitchenowl
+  postgresql:
+    parameters:
+      log_connections: "on"
+      log_disconnections: "on"
+      password_encryption: scram-sha-256

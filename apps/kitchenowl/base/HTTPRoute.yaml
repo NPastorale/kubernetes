@@ -1,0 +1,30 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: kitchenowl-https
+spec:
+  hostnames:
+    - kitchenowl.nahue.ar
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: ListenerSet
+      name: kitchenowl-https
+      namespace: kitchenowl
+      sectionName: https
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: gateway.nginx.org
+            kind: SnippetsFilter
+            name: kitchenowl-security-headers
+      backendRefs:
+        - group: ""
+          kind: Service
+          name: kitchenowl-front
+          port: 80
+          weight: 1

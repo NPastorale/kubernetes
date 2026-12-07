@@ -1,0 +1,11 @@
+resources:
+  - Certificate.yaml
+  - ClientSettingsPolicy.yaml
+  - Cluster.yaml
+  - Deployment.yaml
+  - ExternalSecret.yaml
+  - HTTPRoute.yaml
+  - ListenerSet.yaml
+  - PersistentVolumeClaim.yaml
+  - Service.yaml
+  - SnippetsFilter.yaml
