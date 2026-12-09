@@ -25,7 +25,7 @@ spec:
         persistence:
           enabled: false
     repoURL: ghcr.io/valkey-io/valkey-helm
-    targetRevision: 1.1.0
+    targetRevision: 1.1.1
   syncPolicy:
     automated:
       enabled: true
