@@ -29,7 +29,7 @@ spec:
           emptyDir: {}
       containers:
         - name: http-server
-          image: ghcr.io/npastorale/podvader:0.0.1@sha256:c1edce52d0dc43eb9518bb9c9d7d527c5e2ba68c2db2fe2a34a8c6df49e7eb9a
+          image: ghcr.io/npastorale/podvader:0.0.1@sha256:b24b41732a55e021f6f20b0c895c6980c2596da6aaf70a6247ec312ee869556c
           resources:
             requests:
               memory: "56Mi"
