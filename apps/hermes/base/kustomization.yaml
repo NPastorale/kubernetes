@@ -1,5 +1,6 @@
 resources:
   - Certificate.yaml
+  - ConfigMap.yaml
   - ExternalSecret.yaml
   - HTTPRoute.yaml
   - ListenerSet.yaml

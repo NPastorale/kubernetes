@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hermes-managed
+data:
+  # Read through HERMES_MANAGED_DIR. Admin-managed keys win over the user's
+  # config.yaml and the container environment, so the Webapp settings survive
+  # on a fresh PVC. The standalone dashboard is retired; the gateway serves
+  # the Webapp on the same port the HTTPRoute already targets.
+  config.yaml: |
+    webapp:
+      enabled: true
+      host: "0.0.0.0"
+      port: 9119
+      public_url: "https://hermes.nahue.ar"
+    dashboard:
+      trusted_proxies:
+        # internal-nginx pods on node legion (10.244.6.x). Update this CIDR if
+        # the gateway pods are rescheduled to a node with a different pod CIDR.
+        - "10.244.6.0/24"

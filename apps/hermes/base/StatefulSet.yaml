@@ -28,6 +28,8 @@ spec:
               value: /opt/data
             - name: HERMES_WRITE_SAFE_ROOT
               value: /opt/data
+            - name: HERMES_MANAGED_DIR
+              value: /opt/hermes-managed
             - name: API_SERVER_ENABLED
               value: "true"
             - name: API_SERVER_HOST
@@ -68,8 +70,8 @@ spec:
               value: http://hindsight-api.hindsight.svc.cluster.local:8888
             - name: HINDSIGHT_BANK_ID
               value: hermes
-            - name: HERMES_DASHBOARD
-              value: "1"
+            # The standalone dashboard slot stays down; the gateway serves the
+            # Webapp on 9119 (webapp.* is pinned in the hermes-managed ConfigMap).
             - name: HERMES_DASHBOARD_BASIC_AUTH_USERNAME
               value: nahue
             - name: HERMES_DASHBOARD_BASIC_AUTH_PASSWORD
@@ -94,7 +96,13 @@ spec:
           volumeMounts:
             - name: config
               mountPath: /opt/data
+            - name: managed-config
+              mountPath: /opt/hermes-managed
+              readOnly: true
       volumes:
         - name: config
           persistentVolumeClaim:
             claimName: hermes-config
+        - name: managed-config
+          configMap:
+            name: hermes-managed
