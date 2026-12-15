@@ -21,4 +21,4 @@ spec:
     extensions:
       - name: pgvector
         image:
-          reference: ghcr.io/cloudnative-pg/pgvector:1.0.0-202612120559-18-trixie@sha256:092fa9ef93058a1be8f7579fb95c07e05c36791a9ea236e5acf3fe7a91279fa6
+          reference: ghcr.io/cloudnative-pg/pgvector:1.0.0-202612141225-18-trixie@sha256:1a840e86bb2f7dee06d04ff1f55f21b17d411fb71e367cd48beb23dde254af01
