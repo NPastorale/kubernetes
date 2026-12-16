@@ -58,6 +58,8 @@ spec:
               value: "https://kitchenowl.nahue.ar"
             - name: OPEN_REGISTRATION
               value: "false"
+            - name: KITCHENOWL_MCP_ENABLED
+              value: "true"
             - name: JWT_SECRET_KEY_FILE
               value: "/run/secrets/jwt/JWT_SECRET_KEY"
             - name: DB_DRIVER
