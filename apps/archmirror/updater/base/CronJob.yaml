@@ -26,7 +26,7 @@ spec:
                 defaultMode: 0777
           containers:
             - name: rsync-client
-              image: ghcr.io/npastorale/rsync:3.5.2-r1@sha256:d295bc6fac7442f7b9558d5f01dc0f8dbf0481671370ad900d9e7aaf989c4217
+              image: ghcr.io/npastorale/rsync:3.5.2-r1@sha256:ace666b2bd196dfa3080caf427698e3640cbf4252d64048fcc88361992ed09d4
               command: ["/script/rsync.sh"]
               imagePullPolicy: IfNotPresent
               env:
