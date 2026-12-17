@@ -14,7 +14,7 @@ spec:
     chart: app
     helm:
       valuesObject:
-        image: npastorale/web:0.0.1@sha256:771092f4b46619da36cccb9f787825ccd755323953a457b1a094a7b10ae68500
+        image: npastorale/web:0.0.1@sha256:162b0e96b67d3c4b33bf7aec02438ad448dcb9e8e808116847a27e921d47a505
         ports:
           http: 8080
         readiness:
