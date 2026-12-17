@@ -23,7 +23,7 @@ spec:
             server: 10.10.20.10
       containers:
         - name: unifi
-          image: lscr.io/linuxserver/unifi-network-application:10.6.109-ls158@sha256:a353d997851307c29c86e2b9758c66f53711e18b6c1e8da7a3c2d4f6a1a1ac7d
+          image: lscr.io/linuxserver/unifi-network-application:10.6.109-ls159@sha256:6894641535ce0f052802fa9090789601148f1854fc9a147d88fd7018960f1fc2
           resources:
             requests:
               memory: "56Mi"
