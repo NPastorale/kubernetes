@@ -3,27 +3,27 @@ kind: Cluster
 metadata:
   name: kitchenowl
 spec:
-  instances: 1
-  imageName: ghcr.io/cloudnative-pg/postgresql:18-minimal-trixie@sha256:219bfbb7aba55a5bb19af7e4969aed6c8c88d1b6e86439a38df66ff3ce84fdcd
-  enableSuperuserAccess: false
-  seccompProfile:
-    type: RuntimeDefault
-  storage:
-    size: 10Gi
-    storageClass: nfs-csi-persistent
-  resources:
-    requests:
-      cpu: 100m
-      memory: 256Mi
-    limits:
-      cpu: "1"
-      memory: 1Gi
   bootstrap:
     initdb:
       database: kitchenowl
       owner: kitchenowl
+  enableSuperuserAccess: false
+  imageName: ghcr.io/cloudnative-pg/postgresql:18-minimal-trixie@sha256:219bfbb7aba55a5bb19af7e4969aed6c8c88d1b6e86439a38df66ff3ce84fdcd
+  instances: 1
   postgresql:
     parameters:
       log_connections: "on"
       log_disconnections: "on"
       password_encryption: scram-sha-256
+  resources:
+    limits:
+      cpu: "1"
+      memory: 1Gi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+  seccompProfile:
+    type: RuntimeDefault
+  storage:
+    size: 10Gi
+    storageClass: nfs-csi-persistent

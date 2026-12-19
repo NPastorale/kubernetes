@@ -1,4 +1,5 @@
 resources:
+  - AccessPolicy.yaml
   - Certificate.yaml
   - ClientSettingsPolicy.yaml
   - Cluster.yaml

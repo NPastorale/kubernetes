@@ -3,9 +3,9 @@ kind: ClientSettingsPolicy
 metadata:
   name: kitchenowl
 spec:
+  body:
+    maxSize: "32m"
   targetRef:
     group: gateway.networking.k8s.io
     kind: HTTPRoute
     name: kitchenowl-https
-  body:
-    maxSize: "32m"

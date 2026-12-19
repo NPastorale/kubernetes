@@ -1,0 +1,21 @@
+apiVersion: gateway.nginx.org/v1alpha1
+kind: AccessPolicy
+metadata:
+  name: kitchenowl-mcp-lan-only
+spec:
+  action: Allow
+  rules:
+    - name: lan-10
+      source:
+        ipAddress:
+          address: 10.10.10.0/24
+        type: IPAddress
+    - name: lan-20
+      source:
+        ipAddress:
+          address: 10.10.20.0/24
+        type: IPAddress
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: kitchenowl-mcp-https
