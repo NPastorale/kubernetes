@@ -58,7 +58,7 @@ spec:
             server: 10.10.20.10
       containers:
         - name: jellyfin
-          image: lscr.io/linuxserver/jellyfin:12.4ubu2604-ls64@sha256:56ebae1f05cf14eee21da9321bc7e00f68c3522ac47091adb38b6104182710b9
+          image: lscr.io/linuxserver/jellyfin:12.4ubu2604-ls65@sha256:fde80fd0b765cc26d60ae1d61ad33c486c04c76a2f1bce0eb9abacd1febf4448
           resources:
             requests:
               memory: "256Mi"
