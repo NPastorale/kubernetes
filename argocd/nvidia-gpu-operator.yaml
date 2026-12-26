@@ -1,0 +1,38 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+  name: nvidia-gpu-operator
+  namespace: argocd
+spec:
+  destination:
+    namespace: gpu-operator
+    server: https://kubernetes.default.svc
+  project: default
+  source:
+    chart: gpu-operator
+    repoURL: nvcr.io/nvidia/cloud-native-charts
+    targetRevision: v26.7.3
+    helm:
+      valuesObject:
+        driver:
+          enabled: false
+        toolkit:
+          enabled: true
+          installDir: /var/lib/nvidia
+        cdi:
+          enabled: true
+          nriPluginEnabled: true
+        hostPaths:
+          driverInstallDir: /usr/local
+        nfd:
+          enabled: false
+  syncPolicy:
+    automated:
+      enabled: true
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
