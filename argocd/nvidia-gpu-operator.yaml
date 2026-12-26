@@ -28,6 +28,15 @@ spec:
           driverInstallDir: /usr/local
         nfd:
           enabled: false
+        daemonsets:
+          tolerations:
+            - key: nvidia.com/gpu
+              operator: Exists
+              effect: NoSchedule
+            - key: strata.dev/dedicated
+              operator: Equal
+              value: beast
+              effect: NoSchedule
   syncPolicy:
     automated:
       enabled: true
