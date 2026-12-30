@@ -32,20 +32,36 @@ spec:
       containers:
         - name: ollama
           image: ollama/ollama:0.40.26@sha256:668c3d617fb5909328accbb74eb435e2fde5573a6b8227636c6d90fa0abf52b5
-          # Embeddings-only instance: pre-pull the embedding model and no
-          # chat model. Best effort — retries while the server boots, then
-          # gives up so the pod still starts. qwen3-embedding:4b (Q4, ~2.5 GB)
-          # fits entirely in the 2060's 6 GB with the context settings below;
-          # qwen3-embedding:0.6b is the fallback if you want more headroom.
+          # Embeddings-only instance: pre-pull the embedding model, then
+          # warm it into VRAM before the pod goes Ready. Best effort —
+          # retries while the server boots (keep the sleep: without it the
+          # retry budget burns out in under a second). The warmup matters:
+          # a cold load takes minutes (NFS -> VRAM) and the gateway times
+          # upstream calls at 60s, so the first real request must never pay
+          # for the load. qwen3-embedding:4b (Q4, ~2.5 GB) fits entirely in
+          # the 2060's 6 GB with the context settings below; swap in
+          # qwen3-embedding:0.6b if you ever want more headroom.
           lifecycle:
             postStart:
               exec:
                 command:
-                  - /bin/sh
+                  - /bin/bash
                   - -c
                   - |
                     for i in $(seq 1 120); do
-                      ollama pull qwen3-embedding:4b && exit 0
+                      ollama pull qwen3-embedding:4b && break
+                      sleep 5
+                    done
+                    body='{"model":"qwen3-embedding:4b","input":"warmup"}'
+                    for i in $(seq 1 60); do
+                      if exec 3<>/dev/tcp/localhost/11434 2>/dev/null; then
+                        printf 'POST /api/embed HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: %d\r\nConnection: close\r\n\r\n%s' "${#body}" "$body" >&3
+                        cat <&3 >/dev/null
+                        exec 3<&- 2>/dev/null || true
+                        exec 3>&- 2>/dev/null || true
+                        break
+                      fi
+                      sleep 5
                     done
                     exit 0
           resources:
