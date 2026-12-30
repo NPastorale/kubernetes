@@ -54,7 +54,7 @@ spec:
         prometheusOperator:
           revisionHistoryLimit: 0
     repoURL: ghcr.io/prometheus-community/charts
-    targetRevision: 96.13.1
+    targetRevision: 96.14.0
   syncPolicy:
     automated:
       prune: true
