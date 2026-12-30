@@ -24,7 +24,7 @@ spec:
       hostNetwork: true
       containers:
         - name: home-assistant
-          image: lscr.io/linuxserver/homeassistant:2026.12.4-ls278@sha256:25c070eb6e3b203462e81f2d877f5423643b42c1e9ffcd2991ad70deb07d6e82
+          image: lscr.io/linuxserver/homeassistant:2026.12.4-ls279@sha256:641c9527da048a520d9a1c0b541efcb8acdfabca78a95cdfe98aec31e4c6fb66
           resources:
             requests:
               memory: "56Mi"
