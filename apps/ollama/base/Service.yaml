@@ -1,9 +1,12 @@
+# ClusterIP only: the API is exposed via the ListenerSet/HTTPRoute trio on
+# the shared internal gateway (ollama.nahue.ar -> 10.10.20.62). No MetalLB
+# IP needed — in-cluster clients (e.g. open-webui) use the service name.
 apiVersion: v1
 kind: Service
 metadata:
   name: ollama
 spec:
-  type: LoadBalancer
+  type: ClusterIP
   selector:
     app: ollama
   ports:

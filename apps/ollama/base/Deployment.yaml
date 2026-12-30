@@ -9,6 +9,7 @@ spec:
   selector:
     matchLabels:
       app: ollama
+  # Single GPU, single replica: never run two pods side by side.
   strategy:
     type: Recreate
   template:
@@ -16,27 +17,37 @@ spec:
       labels:
         app: ollama
     spec:
+      # Pin to the Legion GPU node (RTX 2060, 6 GB VRAM, Turing — confirmed
+      # via the nvidia.com/gpu.product label; no taints, so no toleration
+      # is required for it).
+      nodeSelector:
+        kubernetes.io/hostname: legion
       volumes:
         - name: data
           nfs:
+            # Models are re-downloadable by design — the ephemeral tree is
+            # exactly where they belong. Losing it costs a re-pull, not data.
             path: "/mnt/NAS-T/k8s-volumes/ephemeral/ollama/data"
             server: 10.10.20.10
       containers:
         - name: ollama
           image: ollama/ollama:0.40.26@sha256:668c3d617fb5909328accbb74eb435e2fde5573a6b8227636c6d90fa0abf52b5
+          # Embeddings-only instance: pre-pull the embedding model and no
+          # chat model. Best effort — retries while the server boots, then
+          # gives up so the pod still starts. qwen3-embedding:4b (Q4, ~2.5 GB)
+          # fits entirely in the 2060's 6 GB with the context settings below;
+          # qwen3-embedding:0.6b is the fallback if you want more headroom.
           lifecycle:
             postStart:
               exec:
                 command:
-                  - /bin/bash
+                  - /bin/sh
                   - -c
                   - |
-                    sleep 5
-                    exec 3<>/dev/tcp/localhost/11434
-                    echo -e "POST /api/generate HTTP/1.1\r\nHost: localhost:11434\r\nContent-Type: application/json\r\nContent-Length: 22\r\nConnection: close\r\n\r\n{\"model\": \"llama3.2\"}" >&3
-                    cat <&3
-                    exec 3<&-
-                    exec 3>&-
+                    for i in $(seq 1 120); do
+                      ollama pull qwen3-embedding:4b && exit 0
+                    done
+                    exit 0
           resources:
             limits:
               nvidia.com/gpu: 1
@@ -44,12 +55,20 @@ spec:
           env:
             - name: OLLAMA_HOST
               value: "0.0.0.0"
+            # Keep the model resident: fast embedding queries, no reload wait.
             - name: OLLAMA_KEEP_ALIVE
               value: "-1"
             - name: OLLAMA_MAX_LOADED_MODELS
               value: "0"
+            # Embedding server: one slot keeps the full context window per
+            # request (parallel slots divide it), and embeddings gain nothing
+            # from parallelism.
             - name: OLLAMA_NUM_PARALLEL
-              value: "3"
+              value: "1"
+            # Docs chunks stay under ~4k tokens; 8192 keeps the KV cache at
+            # ~1.2 GB so the 4b model stays fully inside the 6 GB of VRAM.
+            - name: OLLAMA_CONTEXT_LENGTH
+              value: "8192"
           ports:
             - containerPort: 11434
           livenessProbe:

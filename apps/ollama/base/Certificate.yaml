@@ -1,0 +1,11 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: ollama
+spec:
+  secretName: ollama-tls
+  issuerRef:
+    name: letsencrypt-short-lived-prod
+    kind: ClusterIssuer
+  dnsNames:
+    - ollama.nahue.ar
