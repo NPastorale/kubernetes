@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: impostor
-          image: ghcr.io/npastorale/impostor:latest@sha256:283ec71455926e42b0ccb7ae927e04f6c7c69a24e640a12c044364d23513fb57
+          image: ghcr.io/npastorale/impostor:latest@sha256:8a5b7c4a9ba2d9b283e890b25d899df134861f7d8f1c69aea45380021cd77bba
           resources:
             requests:
               memory: "56Mi"
