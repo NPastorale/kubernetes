@@ -45,7 +45,7 @@ spec:
           nvmeofPortal: 10.10.20.10:4420
           url: wss://k8s.nas-t.nahue.ar
     repoURL: https://raw.githubusercontent.com/truenas/truenas-csi/master/charts
-    targetRevision: 1.4.0
+    targetRevision: 1.5.0
   syncPolicy:
     automated:
       enabled: true
