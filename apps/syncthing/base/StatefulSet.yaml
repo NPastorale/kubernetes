@@ -27,7 +27,7 @@ spec:
             server: 10.10.20.10
       containers:
         - name: syncthing
-          image: lscr.io/linuxserver/syncthing:v2.2.0-ls242@sha256:1c9a0bc82dcbdde972fa092718673f507c4bb9a23a584d14329333674b9f58a9
+          image: lscr.io/linuxserver/syncthing:v2.2.0-ls243@sha256:9096af40678818641b3ab4916271f590d22d1e1c881636b11ce02757629ebd3a
           resources:
             requests:
               memory: "56Mi"
